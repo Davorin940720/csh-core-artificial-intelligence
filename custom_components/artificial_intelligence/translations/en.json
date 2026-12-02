@@ -1,0 +1,350 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Artificial Intelligence",
+        "description": "Add an AI service (any OpenAI-compatible API), an MCP server, or a Hikvision recorder. Conversation agents, AI task agents and Boss AIs are added on each entry afterwards.",
+        "menu_options": {
+          "backend": "AI backend (once)",
+          "service": "AI service (API)",
+          "mcp": "MCP server (tools from another app)",
+          "dvr": "Hikvision DVR / NVR"
+        }
+      },
+      "backend": {
+        "title": "Artificial Intelligence backend",
+        "description": "Starts the storage, accounts, projects, machine agents and tools used by ai-cloud.html and cai_hik_config.html."
+      },
+      "dvr": {
+        "title": "Hikvision DVR / NVR",
+        "description": "ISAPI must be enabled on the recorder (Configuration > Network > Advanced Settings > Integration Protocol). Use a dedicated user with live view and remote notification rights.",
+        "data": {
+          "name": "Name (optional)",
+          "host": "Host or IP",
+          "port": "HTTP(S) port",
+          "username": "Username",
+          "password": "Password",
+          "rtsp_port": "RTSP port",
+          "use_ssl": "Use HTTPS",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      },
+      "service": {
+        "title": "Add an AI service",
+        "description": "Pick a service and paste its API key. The service is tested by listing its models.",
+        "data": {
+          "name": "Name",
+          "preset": "Service",
+          "base_url": "API address (leave empty to use the service's own)",
+          "api_key": "API key",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "base_url": "Only for Custom, or to override the address. Any OpenAI-compatible chat-completions API works.",
+          "api_key": "Stored in Home Assistant only. The web pages never see it."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the AI service",
+        "data": {
+          "name": "Name",
+          "preset": "Service",
+          "base_url": "API address (leave empty to use the service's own)",
+          "api_key": "API key",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "description": ""
+      },
+      "mcp": {
+        "title": "Add an MCP server",
+        "description": "Its tools become available to the AI on the pages, the voice assistants and the Boss AIs. Every call asks for approval unless you mark the tool safe in ai-cloud.html, Settings, Tools and MCP.",
+        "data": {
+          "name": "Name",
+          "url": "Server address",
+          "transport": "Transport",
+          "token": "Access token (optional)"
+        }
+      },
+      "mcp_reconfigure": {
+        "title": "Change the MCP server",
+        "data": {
+          "name": "Name",
+          "url": "Server address",
+          "transport": "Transport",
+          "token": "Access token (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect or the service did not return the expected data. Check the address and key.",
+      "invalid_auth": "The service or recorder rejected the key or credentials. Check it before retrying.",
+      "no_channels": "Connected, but no video channels were found.",
+      "url_required": "Enter the API address for a Custom service."
+    },
+    "abort": {
+      "already_configured": "This recorder is already configured.",
+      "single_instance_allowed": "The AI backend is already set up.",
+      "reconfigure_successful": "Saved.",
+      "no_options": "Nothing to change here.",
+      "unknown": "Unknown entry type."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hikvision AI analysis, teaching and alerts",
+        "data": {
+          "analyse_events": "Analyse these events automatically",
+          "analysis_channels": "Only these channels (blank = all)",
+          "frames": "Frames per analysis",
+          "frame_interval": "Seconds between frames",
+          "cooldown": "Cooldown per camera",
+          "motion_timeout": "Detection sensor off after",
+          "notify_services": "Notify services",
+          "notify_min_threat": "Notify at threat level or above",
+          "alarm_entity": "Alarm panel",
+          "only_when_armed": "Only notify when alarm is armed",
+          "keep_images": "Event images to keep",
+          "prompt": "Analysis prompt",
+          "keep_events": "Camera log entries to keep (taught ones are kept forever)",
+          "identity_confidence": "Confidence needed to name someone",
+          "max_references": "Reference photos sent with each analysis",
+          "ask_questions": "Ask what unknown people, vehicles and animals are",
+          "threat_floor": "Lowest threat when an unknown person, vehicle or animal is seen",
+          "vision_agent": "AI task agent for vision"
+        },
+        "data_description": {
+          "ollama_url": "https://ollama.com for Ollama Cloud, or your local Ollama, e.g. http://192.168.0.116:11434",
+          "ollama_api_key": "Required for Ollama Cloud. Leave blank for local Ollama.",
+          "model": "Must accept images. The integration marks itself unusable if the model reports no vision support.",
+          "analysis_channels": "Comma separated channel numbers, e.g. 1,2,5",
+          "notify_services": "Comma separated, e.g. notify.mobile_app_davorin_phone",
+          "keep_images": "Event images to keep on disk. Images of taught log entries are never deleted.",
+          "max_references": "Photos of known people sent before the live frames so the model can recognise them. 0 turns this off.",
+          "vision_agent": "An AI task agent with Reads images turned on. Empty uses the first one found."
+        }
+      },
+      "backend": {
+        "title": "Artificial Intelligence backend",
+        "data": {
+          "search": "Web search for the AI",
+          "searxng_url": "SearXNG address",
+          "brave_key": "Brave Search API key",
+          "auto_update_agents": "Update machine agents automatically"
+        }
+      }
+    },
+    "error": {
+      "invalid_notify": "Use notify service names separated by commas, e.g. notify.mobile_app_davorin_phone"
+    },
+    "abort": {
+      "no_options": "Nothing to change here."
+    }
+  },
+  "services": {
+    "cai_hikvision_analyze": {
+      "name": "Analyse camera",
+      "description": "Capture frames from a camera and analyse them with the vision model.",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "Camera entity (or use channel)."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Channel number (if not using camera)."
+        },
+        "dvr": {
+          "name": "Recorder",
+          "description": "Recorder name, only needed with more than one."
+        },
+        "question": {
+          "name": "Question",
+          "description": "Optional question about the scene."
+        },
+        "frames": {
+          "name": "Frames",
+          "description": "Frames to capture (1-5)."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Send notifications using the configured rules."
+        }
+      }
+    },
+    "cai_hikvision_get_events": {
+      "name": "Get camera events",
+      "description": "Return recent AI analyses and detections.",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "Camera entity filter."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Channel filter."
+        },
+        "dvr": {
+          "name": "Recorder",
+          "description": "Recorder name."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Max analyses."
+        },
+        "since_hours": {
+          "name": "Since hours",
+          "description": "Only the last N hours."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "initiate_flow": {
+        "user": "Add conversation agent",
+        "reconfigure": "Reconfigure conversation agent"
+      },
+      "entry_type": "Conversation agent",
+      "step": {
+        "user": {
+          "title": "Add a conversation agent",
+          "description": "A conversation agent can be a Home Assistant voice assistant and appears in ai-cloud.html's model list.",
+          "data": {
+            "name": "Name",
+            "model": "Model",
+            "description": "Description",
+            "prompt": "Instructions",
+            "llm_hass_api": "Tools from Home Assistant",
+            "tools": "The model can use tools",
+            "vision": "Reads images",
+            "reasoning": "Thinking effort",
+            "temperature": "Temperature",
+            "top_p": "Top P",
+            "max_tokens": "Max reply tokens",
+            "tool_groups": "Cawood tool groups offered on the pages (none = all)"
+          },
+          "data_description": {
+            "model": "Pick from the service's list or type a model name.",
+            "llm_hass_api": "Assist controls exposed devices; Cawood AI Tools adds cameras, files, terminal, projects and email.",
+            "tools": "Turn off for models that cannot call tools.",
+            "reasoning": "Only for models that think before answering. Off if unsure."
+          }
+        },
+        "reconfigure": {
+          "title": "Change the conversation agent",
+          "data": {
+            "name": "Name",
+            "model": "Model",
+            "description": "Description",
+            "prompt": "Instructions",
+            "llm_hass_api": "Tools from Home Assistant",
+            "tools": "The model can use tools",
+            "vision": "Reads images",
+            "reasoning": "Thinking effort",
+            "temperature": "Temperature",
+            "top_p": "Top P",
+            "max_tokens": "Max reply tokens",
+            "tool_groups": "Cawood tool groups offered on the pages (none = all)"
+          },
+          "data_description": {
+            "model": "Pick from the service's list or type a model name.",
+            "llm_hass_api": "Assist controls exposed devices; Cawood AI Tools adds cameras, files, terminal, projects and email.",
+            "tools": "Turn off for models that cannot call tools.",
+            "reasoning": "Only for models that think before answering. Off if unsure."
+          }
+        }
+      },
+      "error": {
+        "model_required": "Pick or type a model."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved.",
+        "entry_not_loaded": "The service is not loaded. Check it first."
+      }
+    },
+    "ai_task": {
+      "initiate_flow": {
+        "user": "Add AI task agent",
+        "reconfigure": "Reconfigure AI task agent"
+      },
+      "entry_type": "AI task agent",
+      "step": {
+        "user": {
+          "title": "Add an AI task agent",
+          "description": "For automations, chat titles and tags, and the camera AI (turn on Reads images).",
+          "data": {
+            "name": "Name",
+            "model": "Model",
+            "prompt": "Instructions",
+            "vision": "Reads images (needed for camera analysis)",
+            "temperature": "Temperature",
+            "max_tokens": "Max reply tokens"
+          }
+        },
+        "reconfigure": {
+          "title": "Change the AI task agent",
+          "data": {
+            "name": "Name",
+            "model": "Model",
+            "prompt": "Instructions",
+            "vision": "Reads images (needed for camera analysis)",
+            "temperature": "Temperature",
+            "max_tokens": "Max reply tokens"
+          }
+        }
+      },
+      "error": {
+        "model_required": "Pick or type a model."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved.",
+        "entry_not_loaded": "The service is not loaded. Check it first."
+      }
+    },
+    "boss": {
+      "initiate_flow": {
+        "user": "Add Boss AI",
+        "reconfigure": "Reconfigure Boss AI"
+      },
+      "entry_type": "Boss AI",
+      "step": {
+        "user": {
+          "title": "Add a Boss AI",
+          "description": "The primary model hands work to the secondary model, which can ask a Home Assistant agent to act. Each hand-off is another model request.",
+          "data": {
+            "name": "Name",
+            "primary": "Primary model (talks to you)",
+            "secondary": "Secondary model (does the work)",
+            "ha_agent": "Home Assistant agent (acts on the home)",
+            "primary_prompt": "Instructions for the primary",
+            "secondary_prompt": "Instructions for the secondary",
+            "max_hops": "Most hand-offs per request",
+            "talk_back": "Let them talk back and forth",
+            "show_steps": "Show the hand-offs in chat"
+          }
+        },
+        "reconfigure": {
+          "title": "Change the Boss AI",
+          "data": {
+            "name": "Name",
+            "primary": "Primary model (talks to you)",
+            "secondary": "Secondary model (does the work)",
+            "ha_agent": "Home Assistant agent (acts on the home)",
+            "primary_prompt": "Instructions for the primary",
+            "secondary_prompt": "Instructions for the secondary",
+            "max_hops": "Most hand-offs per request",
+            "talk_back": "Let them talk back and forth",
+            "show_steps": "Show the hand-offs in chat"
+          }
+        }
+      },
+      "error": {
+        "same_agent": "Pick two different agents for primary and secondary."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    }
+  }
+}

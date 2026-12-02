@@ -1,0 +1,58 @@
+cai_hikvision_analyze:
+  fields:
+    camera:
+      selector:
+        entity:
+          integration: artificial_intelligence
+          domain: camera
+    channel:
+      selector:
+        number:
+          min: 1
+          max: 256
+          mode: box
+    dvr:
+      selector:
+        text:
+    question:
+      example: Is there a car in the driveway?
+      selector:
+        text:
+          multiline: true
+    frames:
+      selector:
+        number:
+          min: 1
+          max: 5
+    notify:
+      default: false
+      selector:
+        boolean:
+cai_hikvision_get_events:
+  fields:
+    camera:
+      selector:
+        entity:
+          integration: artificial_intelligence
+          domain: camera
+    channel:
+      selector:
+        number:
+          min: 1
+          max: 256
+          mode: box
+    dvr:
+      selector:
+        text:
+    limit:
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 100
+    since_hours:
+      selector:
+        number:
+          min: 0.5
+          max: 720
+          step: 0.5
