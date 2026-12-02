@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAI Hikvision Configuration</title>
+<link rel="icon" href="/local/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0b1411; --panel:#111d18; --panel2:#16261f; --line:#22392f; --text:#dcefe4; --muted:#83a594; --dim:#5d7a6c;
+  --acc:#2fbf71; --acc-ink:#04140b; --acc-soft:rgba(47,191,113,.14); --danger:#e5534b; --danger-soft:rgba(229,83,75,.13);
+  --warn:#d9a43a; --warn-soft:rgba(217,164,58,.14); --shadow:0 12px 32px rgba(0,0,0,.45);
+  --r:10px; --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --brand:"Oxanium","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.85em} .grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .col{display:flex;flex-direction:column;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--panel2);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:.88em}
+.inp,select.inp,textarea.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+.inp:focus{border-color:var(--acc)}
+textarea.inp{resize:vertical;min-height:70px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.88em;color:var(--muted)}
+label.f>span{color:var(--text);font-weight:500}
+label.f small{color:var(--dim)}
+.chk{display:flex;align-items:center;gap:8px;font-size:.92em}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.75em;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.tag.red{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:var(--danger-soft)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft)}
+.tag.t-none{color:var(--muted)} .tag.t-low{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.tag.t-medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:var(--warn-soft)}
+.tag.t-high{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent);background:var(--danger-soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+h1,h2,h3{font-family:var(--brand);margin:0;letter-spacing:.02em}
+h2{font-size:1.25em} h3{font-size:1.02em}
+
+/* shell */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 1.05em var(--brand)}
+.logo i{display:inline-block;width:30px;height:30px;line-height:28px;text-align:center;border:2px solid var(--acc);border-radius:8px;color:var(--acc);font-style:normal;font-size:.72em}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav.tabs a{color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:8px;font-size:.93em;display:flex;gap:6px;align-items:center}
+nav.tabs a:hover{background:var(--panel2);color:var(--text)}
+nav.tabs a.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+nav.tabs .badge{background:var(--danger);color:#fff;border-radius:20px;font-size:.72em;padding:0 6px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.page-h{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.crumbs{color:var(--muted);font-size:.9em}
+
+/* images */
+.thumb{background:#000;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:16/9;display:grid;place-items:center;color:var(--dim);font-size:.8em}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.imgwrap{position:relative;line-height:0;border-radius:8px;overflow:hidden;background:#000;user-select:none;touch-action:none}
+.imgwrap img{width:100%;display:block}
+.boxes{position:absolute;inset:0}
+.box{position:absolute;border:2px solid var(--warn);border-radius:3px;cursor:pointer}
+.box.known{border-color:var(--acc)} .box.sel{box-shadow:0 0 0 2px #fff inset}
+.box span{position:absolute;left:-2px;top:-22px;background:rgba(0,0,0,.75);color:#fff;font:600 11px/1 var(--font);padding:4px 6px;border-radius:4px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.drawing{cursor:crosshair}
+.draw-rect{position:absolute;border:2px dashed #fff;background:rgba(255,255,255,.12)}
+
+/* log */
+.entry{display:grid;grid-template-columns:200px 1fr;gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.entry:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.entry.trained{border-left:3px solid var(--acc)}
+.entry .sum{font-weight:500;margin:4px 0}
+.qbox{margin-top:8px;padding:8px 10px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:8px;cursor:default}
+.qbox .qt{font-weight:600;margin-bottom:6px}
+@media(max-width:640px){.entry{grid-template-columns:1fr}}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(980px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:41;overflow:auto;box-shadow:var(--shadow)}
+.drawer-in{padding:16px 18px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.drawer-in{grid-template-columns:1fr}}
+.orow{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.orow.sel{border-color:var(--acc)}
+.orow .thumb{aspect-ratio:1/1;width:64px}
+.diff{background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:.92em}
+.diff b{color:var(--acc)}
+
+/* misc */
+.tbl{width:100%;border-collapse:collapse;font-size:.92em}
+.tbl th,.tbl td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--muted);font-weight:500;font-size:.85em}
+.mcard{display:flex;flex-direction:column;gap:4px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-align:left}
+.mcard.on{border-color:var(--acc);background:var(--acc-soft)}
+.mcard small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);padding:10px 16px;border-radius:10px;z-index:99;box-shadow:var(--shadow);max-width:90vw}
+.toast.err{border-color:var(--danger);color:#ffd7d4}
+.crops{display:flex;gap:6px;flex-wrap:wrap}
+.crops .c{width:64px;height:64px;position:relative;border-radius:8px;overflow:hidden;background:#000}
+.crops .c img{width:100%;height:100%;object-fit:cover}
+.crops .c button{position:absolute;right:2px;top:2px;border:0;background:rgba(0,0,0,.7);color:#fff;border-radius:50%;width:18px;height:18px;line-height:16px;padding:0;font-size:12px}
+.empty{padding:36px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.statusdot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--danger)} .statusdot.ok{background:var(--acc)}
+
+/* login */
+.auth{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 15% -10%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 60%),var(--bg);z-index:80}
+.auth-card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow)}
+.auth-card form{display:flex;flex-direction:column;gap:12px}
+.auth-err{color:var(--danger);font-size:.9em;min-height:1.2em}
+</style>
+</head>
+<body>
+<div id="auth" class="auth hidden">
+  <div class="auth-card">
+    <div class="logo" style="margin-bottom:6px"><i>CAI</i>CAI Hikvision</div>
+    <p class="muted small" style="margin:0 0 16px">Sign in with your Cawood AI account. It is the same login as ai-cloud.html.</p>
+    <form id="loginForm">
+      <label class="f"><span>Email</span><input class="inp" id="lgEmail" type="email" autocomplete="username" required></label>
+      <label class="f"><span>Password</span><input class="inp" id="lgPass" type="password" autocomplete="current-password" required></label>
+      <div class="auth-err" id="lgErr"></div>
+      <button class="btn pri" type="submit" style="justify-content:center">Sign in</button>
+    </form>
+    <p class="muted small" style="margin:14px 0 0">No account yet? Create one on <a href="/local/ai-cloud.html">ai-cloud.html</a> first.</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><i>CAI</i><span>CAI Hikvision</span></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="row small muted" id="who"></div>
+  </div>
+</header>
+<main id="main"><div class="empty">Loading...</div></main>
+<div id="layer"></div>
+<script>
+'use strict';
+/* ================= basics ================= */
+const API = '/api/artificial_intelligence', HIK = API + '/hikvision', LS_TOKEN = 'ai_cloud_token';
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const THREATS = ['none', 'low', 'medium', 'high'];
+const KINDS = ['person', 'vehicle', 'animal', 'other'];
+const fmtTime = t => { try { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch { return t || ''; } };
+const ago = t => { const s = (Date.now() - new Date(t).getTime()) / 1000; if (!isFinite(s)) return ''; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min ago'; if (s < 129600) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' days ago'; };
+function toast(msg, err) { const t = h('div', { class: 'toast' + (err ? ' err' : '') }, msg); document.body.append(t); setTimeout(() => t.remove(), err ? 6000 : 3200); }
+const threatTag = (lv, extra) => h('span', { class: 'tag t-' + (lv || 'none'), title: extra || '' }, 'Threat: ' + (lv || 'none'));
+const sourceNote = s => ({ model: 'set by the AI model', rules: 'set by your rules', floor: 'raised because an unknown person, vehicle or animal was seen', taught: 'set by you' }[s] || '');
+
+/* ================= api ================= */
+const T = { token: localStorage.getItem(LS_TOKEN) || '' };
+async function api(method, path, body, opts) {
+  const headers = { ...(T.token ? { 'X-AI-Token': T.token } : {}) };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  let r;
+  try { r = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch (e) { throw new Error('Cannot reach Home Assistant. Check your connection.'); }
+  const text = await r.text(); let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text.slice(0, 200) }; }
+  if (r.status === 401 && !(opts && opts.quiet)) { showLogin(); throw Object.assign(new Error('Please sign in again.'), { status: 401 }); }
+  if (!r.ok) throw Object.assign(new Error(data.error || data.message || 'Request failed (' + r.status + ')'), { status: r.status });
+  return data;
+}
+const blobCache = new Map();
+async function blobUrl(path) {
+  if (blobCache.has(path)) return blobCache.get(path);
+  const p = (async () => {
+    const r = await fetch(path, { headers: T.token ? { 'X-AI-Token': T.token } : {} });
+    if (!r.ok) throw new Error('image ' + r.status);
+    return URL.createObjectURL(await r.blob());
+  })();
+  blobCache.set(path, p);
+  p.catch(() => blobCache.delete(path));
+  return p;
+}
+const lazy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazy.unobserve(e.target); e.target._load && e.target._load(); } }), { rootMargin: '200px' });
+function pic(path, cls, alt) {
+  const box = h('div', { class: cls || 'thumb' }, h('span', {}, '...'));
+  box._load = async () => {
+    try { const u = await blobUrl(path); box.replaceChildren(h('img', { src: u, alt: alt || '' })); }
+    catch { box.replaceChildren(h('span', {}, 'No image')); }
+  };
+  lazy.observe(box);
+  return box;
+}
+
+/* ================= state ================= */
+const S = { ov: null, ents: [], rules: [], lessons: [], questions: [], settings: null, user: null, cams: [] };
+
+async function loadAll() {
+  const [ov, ents, rules, lessons, qs] = await Promise.all([
+    api('GET', HIK + '/overview'), api('GET', HIK + '/entities'), api('GET', HIK + '/rules'),
+    api('GET', HIK + '/lessons?limit=300'), api('GET', HIK + '/questions?status=open'),
+  ]);
+  S.ov = ov; S.ents = ents.entities; S.rules = rules.rules; S.lessons = lessons.lessons; S.questions = qs.questions;
+  S.cams = ov.dvrs.flatMap(d => d.channels.map(c => ({ ...c, dvr: d.dvr, dvr_id: d.dvr_id, last: (d.cameras.find(x => x.channel === c.channel) || {}).last_analysis, active: (d.cameras.find(x => x.channel === c.channel) || {}).detections_active || {} })));
+}
+async function refreshSmall() {
+  const [ents, rules, lessons, qs] = await Promise.all([api('GET', HIK + '/entities'), api('GET', HIK + '/rules'), api('GET', HIK + '/lessons?limit=300'), api('GET', HIK + '/questions?status=open')]);
+  S.ents = ents.entities; S.rules = rules.rules; S.lessons = lessons.lessons; S.questions = qs.questions; renderTabs();
+}
+const camBy = n => S.cams.find(c => c.channel === +n || c.stream_id === +n);
+const camName = n => (camBy(n) || {}).name || ('Camera ' + n);
+
+/* ================= login ================= */
+function showLogin() { $('#auth').classList.remove('hidden'); $('#lgEmail').focus(); }
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#lgErr').textContent = '';
+  try {
+    const r = await api('POST', API + '/auth/login', { email: $('#lgEmail').value, password: $('#lgPass').value }, { quiet: true });
+    T.token = r.token; localStorage.setItem(LS_TOKEN, r.token); S.user = r.user;
+    $('#auth').classList.add('hidden'); start();
+  } catch (err) { $('#lgErr').textContent = err.message; }
+});
+
+/* ================= router and shell ================= */
+const ROUTES = [['cameras', 'Cameras'], ['questions', 'Questions'], ['known', 'Known'], ['rules', 'Rules and lessons'], ['detections', 'Detections'], ['devices', 'Devices and entities'], ['settings', 'Settings']];
+function route() { const p = (location.hash || '#/cameras').replace(/^#\/?/, '').split('/'); return { page: p[0] || 'cameras', arg: decodeURIComponent(p[1] || '') }; }
+function renderTabs() {
+  const cur = route().page === 'camera' ? 'cameras' : route().page;
+  $('#tabs').replaceChildren(...ROUTES.map(([k, label]) => h('a', { href: '#/' + k, class: cur === k ? 'on' : '' }, label, k === 'questions' && S.questions.length ? h('span', { class: 'badge' }, S.questions.length) : null)));
+  $('#who').replaceChildren(S.user ? h('span', {}, S.user.name || S.user.email) : '', h('button', { class: 'btn ghost sm', onclick: () => { T.token = ''; localStorage.removeItem(LS_TOKEN); location.reload(); } }, 'Sign out'));
+}
+let renderToken = 0;
+async function render() {
+  const my = ++renderToken; renderTabs();
+  const { page, arg } = route(); const main = $('#main');
+  const pages = { cameras: pageCameras, camera: pageCamera, questions: pageQuestions, known: pageKnown, rules: pageRules, detections: pageDetections, devices: pageDevices, settings: pageSettings };
+  const fn = pages[page] || pageCameras;
+  try { const el = await fn(arg); if (my === renderToken) main.replaceChildren(el); }
+  catch (e) { if (my === renderToken && e.status !== 401) main.replaceChildren(h('div', { class: 'empty' }, 'Something went wrong: ' + e.message)); }
+}
+window.addEventListener('hashchange', render);
+
+async function start() {
+  try {
+    if (!S.user) S.user = (await api('GET', API + '/auth/me', undefined, { quiet: true })).user;
+  } catch { showLogin(); return; }
+  try { await loadAll(); }
+  catch (e) { if (e.status === 401) { showLogin(); return; } $('#main').replaceChildren(h('div', { class: 'empty' }, e.message)); renderTabs(); return; }
+  render();
+}
+/* ================= cameras overview ================= */
+function statChip(label, ok, extra) { return h('span', { class: 'tag ' + (ok ? 'acc' : 'red') }, h('span', { class: 'statusdot' + (ok ? ' ok' : '') }), label, extra ? ' ' + extra : ''); }
+function openQ(ch) { return S.questions.filter(q => ch == null || q.channel === ch); }
+
+async function pageCameras() {
+  const ov = S.ov, wrap = h('div', {});
+  wrap.append(h('div', { class: 'page-h' }, h('h2', {}, 'Cameras'), h('div', { class: 'grow' }),
+    h('button', { class: 'btn sm', onclick: async () => { await loadAll(); render(); } }, 'Refresh')));
+  if (!ov.dvrs.length) return h('div', { class: 'empty' }, 'No Hikvision recorder is loaded. Add one under Settings, Devices and services, Artificial Intelligence, Add entry, Hikvision DVR.');
+  for (const d of ov.dvrs) {
+    wrap.append(h('div', { class: 'row', style: { margin: '0 0 12px' } }, h('b', {}, d.dvr), h('span', { class: 'muted small' }, d.model || ''),
+      statChip(d.event_stream_connected ? 'Event stream connected' : 'Event stream down', d.event_stream_connected),
+      statChip(d.vision.usable ? 'AI vision: ' + d.vision.model : 'AI vision unavailable', d.vision.usable, d.vision.usable ? '' : '(' + d.vision.reason + ')'),
+      h('span', { class: 'tag' }, d.counts.events + ' logged'), h('span', { class: 'tag acc' }, d.counts.trained + ' taught'),
+      h('span', { class: 'tag' }, d.known_entities + ' known'), d.open_questions ? h('span', { class: 'tag warn' }, d.open_questions + ' open questions') : null));
+  }
+  const grid = h('div', { class: 'grid' });
+  for (const c of S.cams) {
+    const last = c.last, active = Object.entries(c.active).filter(([, v]) => v).map(([k]) => k.replace('_', ' '));
+    const q = openQ(c.channel).length;
+    const card = h('div', { class: 'card col', style: { cursor: 'pointer' }, onclick: () => location.hash = '#/camera/' + c.channel },
+      pic(`${HIK}/snapshot/${c.channel}?dvr=${encodeURIComponent(c.dvr_id)}&t=${Date.now()}`, 'thumb', c.name),
+      h('div', { class: 'row' }, h('b', { class: 'grow' }, c.name), active.length ? h('span', { class: 'tag red' }, active.join(', ')) : h('span', { class: 'tag' }, 'Idle')),
+      h('div', { class: 'muted small' }, `Camera ${c.channel} (stream ${c.stream_id})` + (S.ov.dvrs.length > 1 ? ' on ' + c.dvr : '')),
+      last ? h('div', {}, h('div', { class: 'row' }, threatTag(last.threat_level), h('span', { class: 'muted small' }, ago(last.time))), h('div', { class: 'small', style: { marginTop: '4px' } }, last.summary)) : h('div', { class: 'muted small' }, 'No analysis logged yet.'),
+      h('div', { class: 'row' }, q ? h('span', { class: 'tag warn' }, q + ' question' + (q > 1 ? 's' : '')) : null));
+    grid.append(card);
+  }
+  wrap.append(grid);
+  return wrap;
+}
+
+/* ================= one camera and its log ================= */
+function recognised(ev) { return (ev.objects || []).filter(o => o.identity); }
+function unknown(ev) { return (ev.objects || []).filter(o => !o.identity); }
+function entryCard(ev, onChange) {
+  const qs = S.questions.filter(q => q.event_id === ev.id);
+  const card = h('div', { class: 'entry' + (ev.trained ? ' trained' : ''), onclick: () => openEntry(ev.id, onChange) },
+    pic(`${HIK}/events/${ev.id}/image`, 'thumb', ev.summary),
+    h('div', {},
+      h('div', { class: 'row' }, h('b', {}, fmtTime(ev.time)), h('span', { class: 'tag' }, (ev.trigger || '').replace(/_/g, ' ')), threatTag(ev.threat_level, sourceNote(ev.threat_source)),
+        ev.trained ? h('span', { class: 'tag acc' }, 'Taught') : null, ev.question ? h('span', { class: 'tag' }, 'Asked: ' + ev.question) : null),
+      h('div', { class: 'sum' }, ev.summary || '(no description)'),
+      ev.answer ? h('div', { class: 'small muted' }, (ev.question ? 'Answer: ' : 'Details: ') + ev.answer) : null,
+      h('div', { class: 'row', style: { marginTop: '4px' } },
+        ...recognised(ev).map(o => h('span', { class: 'tag acc' }, o.identity)),
+        ...unknown(ev).map(o => h('span', { class: 'tag warn' }, 'Unknown ' + (o.description || o.kind)))),
+      ev.reason ? h('div', { class: 'small muted', style: { marginTop: '4px' } }, 'Why: ' + ev.reason) : null,
+      ...qs.map(q => questionBox(q, async () => { await refreshSmall(); try { const fresh = await api('GET', HIK + '/events/' + ev.id); card.replaceWith(entryCard(fresh, onChange)); } catch { onChange && onChange(); } }))));
+  return card;
+}
+function questionBox(q, done) {
+  const inp = h('input', { class: 'inp', placeholder: 'Who or what is it? e.g. Emma, my niece', style: { flex: '1' } });
+  const go = h('button', { class: 'btn pri sm' }, 'Submit');
+  const skip = h('button', { class: 'btn sm', title: 'Close this question without teaching anything' }, 'Not needed');
+  const submit = async () => {
+    if (!inp.value.trim()) { inp.focus(); return; }
+    go.disabled = true;
+    try { await api('POST', HIK + '/questions/' + q.id, { answer: inp.value }); toast('Thank you. The AI will recognise them from now on.'); await done(); }
+    catch (e) { toast(e.message, true); go.disabled = false; }
+  };
+  go.onclick = submit; inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+  skip.onclick = async () => { try { await api('POST', HIK + '/questions/' + q.id, { dismiss: true }); await done(); } catch (e) { toast(e.message, true); } };
+  return h('div', { class: 'qbox', onclick: e => e.stopPropagation() }, h('div', { class: 'qt' }, q.text), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, inp, go, skip));
+}
+
+async function pageCamera(arg) {
+  const cam = camBy(arg);
+  if (!cam) return h('div', { class: 'empty' }, 'That camera is not on this recorder. ', h('a', { href: '#/cameras' }, 'Back to cameras'));
+  const dvr = encodeURIComponent(cam.dvr_id), wrap = h('div', {});
+  let filter = 'all', offset = 0, rows = [], total = 0, text = '';
+  const list = h('div', { class: 'col', style: { gap: '12px' } });
+  const more = h('button', { class: 'btn', onclick: () => load(false) }, 'Load more');
+  const count = h('span', { class: 'muted small' });
+  async function load(reset) {
+    if (reset) { offset = 0; rows = []; }
+    const j = await api('GET', `${HIK}/events?dvr=${dvr}&channel=${cam.channel}&limit=25&offset=${offset}` + (filter === 'trained' || filter === 'untrained' || filter === 'questions' ? '&filter=' + filter : ''));
+    rows = rows.concat(j.analyses); offset += 25; total = j.total; draw();
+    more.classList.toggle('hidden', offset >= total);
+  }
+  function draw() {
+    const t = text.trim().toLowerCase();
+    const shown = rows.filter(r => !t || (r.summary + ' ' + (r.answer || '') + ' ' + (r.objects || []).map(o => o.description + ' ' + o.identity).join(' ')).toLowerCase().includes(t));
+    list.replaceChildren(...(shown.length ? shown.map(r => entryCard(r, () => load(true))) : [h('div', { class: 'empty' }, 'Nothing logged for this view yet.')]));
+    count.textContent = `${shown.length} shown of ${total}`;
+  }
+  const snap = h('div', {}, pic(`${HIK}/snapshot/${cam.channel}?dvr=${dvr}&t=${Date.now()}`, 'thumb'));
+  const refresh = () => snap.replaceChildren(pic(`${HIK}/snapshot/${cam.channel}?dvr=${dvr}&t=${Date.now()}`, 'thumb'));
+  let timer = null;
+  const auto = h('input', { type: 'checkbox', onchange: e => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => { if (!document.hidden && route().page === 'camera') refresh(); else if (route().page !== 'camera') clearInterval(timer); }, 5000); } });
+  const qInp = h('input', { class: 'inp', placeholder: 'Ask something about the scene (optional)' });
+  const go = h('button', { class: 'btn pri' }, 'Analyse now');
+  go.onclick = async () => {
+    go.disabled = true; go.textContent = 'Analysing...';
+    try { await api('POST', HIK + '/analyze', { channel: cam.channel, dvr: cam.dvr_id, question: qInp.value || undefined }); qInp.value = ''; await refreshSmall(); await load(true); toast('Analysis added to the log.'); }
+    catch (e) { toast(e.message, true); }
+    go.disabled = false; go.textContent = 'Analyse now';
+  };
+  const chips = ['all', 'questions', 'untrained', 'trained'].map(k => h('button', { class: 'btn sm' + (k === filter ? ' pri' : ''), onclick: e => { filter = k; chips.forEach(c => c.classList.remove('pri')); e.target.classList.add('pri'); load(true); } }, { all: 'All', questions: 'With questions', untrained: 'Not taught', trained: 'Taught' }[k]));
+  const q = openQ(cam.channel);
+  wrap.append(
+    h('div', { class: 'page-h' }, h('a', { href: '#/cameras', class: 'btn ghost sm' }, 'All cameras'), h('h2', {}, cam.name), h('span', { class: 'tag' }, `Camera ${cam.channel} (stream ${cam.stream_id})`), q.length ? h('span', { class: 'tag warn' }, q.length + ' open questions') : null),
+    h('div', { class: 'grid', style: { gridTemplateColumns: 'minmax(280px,420px) 1fr', marginBottom: '16px' } },
+      h('div', { class: 'col' }, snap, h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: refresh }, 'Refresh picture'), h('label', { class: 'chk' }, auto, 'Every 5 seconds'))),
+      h('div', { class: 'card col' }, h('b', {}, 'Look at this camera now'), h('div', { class: 'muted small' }, 'Captures live frames, runs the vision model with everything you have taught it and adds the result to the log below.'), qInp, h('div', {}, go))),
+    h('div', { class: 'row', style: { margin: '6px 0 12px' } }, ...chips, h('input', { class: 'inp', placeholder: 'Search this log', style: { maxWidth: '260px' }, oninput: e => { text = e.target.value; draw(); } }), count),
+    list, h('div', { style: { textAlign: 'center', margin: '16px 0' } }, more));
+  await load(true);
+  return wrap;
+}
+/* ================= entry editor (teaching) ================= */
+function closeLayer() { $('#layer').replaceChildren(); document.body.style.overflow = ''; }
+async function openEntry(id, onSaved) {
+  let ev;
+  try { ev = await api('GET', HIK + '/events/' + id); } catch (e) { toast(e.message, true); return; }
+  const orig = JSON.parse(JSON.stringify(ev));
+  const d = {
+    summary: ev.summary || '', answer: ev.answer || '', threat: ev.threat_level || 'low', note: ev.note || '', remember: false,
+    objects: (ev.objects || []).map(o => ({ ...o, identity: o.identity || '', _orig: { kind: o.kind, description: o.description || '', identity: o.identity || '', box: o.box ? [...o.box] : null } })),
+  };
+  let sel = null, drawing = false, newCount = 0;
+  const qFor = oid => S.questions.find(q => q.event_id === ev.id && q.object_id === oid);
+
+  /* image with boxes */
+  const wrap = h('div', { class: 'imgwrap' }), img = h('img', { alt: 'Event picture' }), layer = h('div', { class: 'boxes' });
+  wrap.append(img, layer);
+  blobUrl(`${HIK}/events/${ev.id}/image`).then(u => { img.src = u; }).catch(() => { wrap.replaceChildren(h('div', { class: 'empty' }, 'The picture for this entry is no longer on disk.')); });
+  let rect = null;
+  function drawBoxes() {
+    layer.replaceChildren(...d.objects.filter(o => o.box && !o._deleted).map(o => {
+      const b = o.box;
+      const el = h('div', { class: 'box ' + (o.identity ? 'known' : 'unk') + (sel === o ? ' sel' : ''), style: { left: b[0] / 10 + '%', top: b[1] / 10 + '%', width: (b[2] - b[0]) / 10 + '%', height: (b[3] - b[1]) / 10 + '%' } }, h('span', {}, o.identity || o.description || o.kind));
+      el.addEventListener('click', e => { e.stopPropagation(); if (!drawing) { sel = o; drawObjects(); drawBoxes(); } });
+      return el;
+    }));
+    if (rect) layer.append(rect);
+  }
+  let start = null;
+  const rel = e => { const r = wrap.getBoundingClientRect(); return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))]; };
+  wrap.addEventListener('pointerdown', e => { if (!drawing) return; e.preventDefault(); wrap.setPointerCapture(e.pointerId); start = rel(e); rect = h('div', { class: 'draw-rect' }); drawBoxes(); });
+  wrap.addEventListener('pointermove', e => {
+    if (!drawing || !start) return; const p = rel(e);
+    Object.assign(rect.style, { left: Math.min(start[0], p[0]) / 10 + '%', top: Math.min(start[1], p[1]) / 10 + '%', width: Math.abs(p[0] - start[0]) / 10 + '%', height: Math.abs(p[1] - start[1]) / 10 + '%' });
+  });
+  wrap.addEventListener('pointerup', e => {
+    if (!drawing || !start) return; const p = rel(e); const box = [Math.min(start[0], p[0]), Math.min(start[1], p[1]), Math.max(start[0], p[0]), Math.max(start[1], p[1])];
+    start = null; rect = null; drawing = false; wrap.classList.remove('drawing'); hint.textContent = HINT;
+    if (box[2] - box[0] < 15 || box[3] - box[1] < 15) { drawBoxes(); toast('That box is too small. Drag a bigger area.', true); return; }
+    if (!sel) { sel = { id: 'new' + (++newCount), _new: true, kind: 'person', description: '', identity: '', box, confidence: 1 }; d.objects.push(sel); } else sel.box = box;
+    drawObjects(); drawBoxes();
+  });
+  const HINT = 'Click a box to pick that object. To outline something the AI missed or fix a box, pick an object (or none for a new one) and press Draw box, then drag on the picture.';
+  const hint = h('div', { class: 'muted small' }, HINT);
+  function startDraw() { drawing = true; wrap.classList.add('drawing'); hint.textContent = 'Drag on the picture to draw the box.'; }
+
+  /* objects */
+  const objBox = h('div', { class: 'col' });
+  function drawObjects() {
+    const rows = d.objects.filter(o => !o._deleted).map(o => {
+      const q = o._new ? null : qFor(o.id);
+      const thumb = o._new || !o.box ? h('div', { class: 'thumb' }, h('span', {}, o.box ? 'new' : 'no box')) : pic(`${HIK}/events/${ev.id}/image?object=${o.id}`, 'thumb');
+      const idInp = h('input', { class: 'inp', list: 'knownNames', value: o.identity, placeholder: 'Who or what is it? (name)', oninput: e => { o.identity = e.target.value; drawBoxes(); } });
+      return h('div', { class: 'orow' + (sel === o ? ' sel' : ''), onclick: () => { sel = o; objBox.querySelectorAll('.orow').forEach(r => r.classList.remove('sel')); drawBoxes(); } },
+        thumb,
+        h('div', { class: 'col', style: { gap: '6px' } },
+          h('div', { class: 'row' },
+            h('select', { class: 'inp', style: { width: 'auto' }, onchange: e => { o.kind = e.target.value; } }, ...KINDS.map(k => h('option', { value: k, selected: k === o.kind }, k))),
+            o.identity ? h('span', { class: 'tag acc' }, 'Recognised') : h('span', { class: 'tag warn' }, 'Unknown'),
+            o.guess && !o.identity ? h('span', { class: 'tag', title: 'The model suggested this name but it is not in your known list or it was not confident enough' }, 'AI guessed: ' + o.guess) : null,
+            o.threat_level ? threatTag(o.threat_level) : null),
+          h('input', { class: 'inp', value: o.description, placeholder: 'What it looks like', oninput: e => { o.description = e.target.value; } }),
+          q ? h('div', { class: 'small', style: { color: 'var(--warn)' } }, 'Question: ' + q.text) : null,
+          idInp,
+          h('div', { class: 'row' },
+            h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); sel = o; drawObjects(); drawBoxes(); startDraw(); } }, o.box ? 'Redraw box' : 'Draw box'),
+            h('button', { class: 'btn sm danger', onclick: e => { e.stopPropagation(); if (confirm('Remove this object from the entry?')) { o._deleted = true; if (sel === o) sel = null; drawObjects(); drawBoxes(); } } }, 'Remove'))));
+    });
+    objBox.replaceChildren(...(rows.length ? rows : [h('div', { class: 'muted small' }, 'No objects were listed for this picture. Add one if something is in it.')]));
+  }
+  drawObjects(); drawBoxes();
+
+  /* form */
+  const sumInp = h('textarea', { class: 'inp', rows: 3, oninput: e => { d.summary = e.target.value; } }, d.summary);
+  const ansInp = h('textarea', { class: 'inp', rows: 2, oninput: e => { d.answer = e.target.value; } }, d.answer);
+  const noteInp = h('textarea', { class: 'inp', rows: 2, placeholder: 'e.g. Davorin usually comes home around 17:00 and parks on the left', oninput: e => { d.note = e.target.value; } }, d.note);
+  const thr = h('select', { class: 'inp', style: { width: 'auto' }, onchange: e => { d.threat = e.target.value; } }, ...THREATS.map(t => h('option', { value: t, selected: t === d.threat }, t)));
+  const rem = h('input', { type: 'checkbox', onchange: e => { d.remember = e.target.checked; } });
+  const replayBox = h('div', {});
+  const saveBtn = h('button', { class: 'btn pri' }, 'Save and teach the AI');
+  saveBtn.onclick = async () => {
+    const patch = {};
+    if (d.summary.trim() !== (orig.summary || '').trim()) patch.summary = d.summary.trim();
+    if (d.answer.trim() !== (orig.answer || '').trim()) patch.answer = d.answer;
+    if (d.note !== (orig.note || '')) patch.note = d.note;
+    if (d.threat !== orig.threat_level) patch.threat_level = d.threat;
+    if (d.remember) { patch.remember_threat = true; patch.threat_level = d.threat; }
+    const objs = [];
+    for (const o of d.objects) {
+      if (o._deleted) { if (!o._new) objs.push({ id: o.id, delete: true }); continue; }
+      if (o._new) { const c = { kind: o.kind, description: o.description, box: o.box }; if (o.identity.trim()) c.identity = o.identity.trim(); objs.push(c); continue; }
+      const c = { id: o.id }; let changed = false;
+      if (o.kind !== o._orig.kind) { c.kind = o.kind; changed = true; }
+      if (o.description !== o._orig.description) { c.description = o.description; changed = true; }
+      if (o.box && JSON.stringify(o.box) !== JSON.stringify(o._orig.box)) { c.box = o.box; changed = true; }
+      if ((o.identity || '').trim() !== o._orig.identity) { c.identity = (o.identity || '').trim(); changed = true; }
+      if (changed) objs.push(c);
+    }
+    if (objs.length) patch.objects = objs;
+    if (!Object.keys(patch).length) { toast('Nothing has changed yet.'); return; }
+    saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+    try { await api('PUT', HIK + '/events/' + ev.id, patch); await refreshSmall(); toast('Taught. The AI will use this in every analysis from now on.'); closeLayer(); onSaved && onSaved(); }
+    catch (e) { toast(e.message, true); saveBtn.disabled = false; saveBtn.textContent = 'Save and teach the AI'; }
+  };
+  const replayBtn = h('button', { class: 'btn' }, 'Test: run the AI again on this picture');
+  replayBtn.onclick = async () => {
+    replayBtn.disabled = true; replayBtn.textContent = 'Running...';
+    try {
+      const r = await api('POST', HIK + '/events/' + ev.id + '/replay');
+      replayBox.replaceChildren(h('div', { class: 'diff' }, h('b', {}, 'With everything you have taught so far (saved entries only), the AI now says:'),
+        h('div', { style: { margin: '4px 0' } }, r.summary), h('div', { class: 'row' }, threatTag(r.threat_level, sourceNote(r.threat_source)), ...(r.objects || []).map(o => h('span', { class: 'tag ' + (o.identity ? 'acc' : 'warn') }, o.identity || 'Unknown ' + (o.description || o.kind))), (r.references_used || []).length ? h('span', { class: 'tag' }, 'Reference photos: ' + r.references_used.join(', ')) : null)));
+    } catch (e) { toast(e.message, true); }
+    replayBtn.disabled = false; replayBtn.textContent = 'Test: run the AI again on this picture';
+  };
+  const delBtn = h('button', { class: 'btn danger', onclick: async () => { if (!confirm('Delete this log entry? What you taught from it is kept.')) return; try { await api('DELETE', HIK + '/events/' + ev.id); closeLayer(); onSaved && onSaved(); toast('Entry deleted.'); } catch (e) { toast(e.message, true); } } }, 'Delete entry');
+
+  const left = h('div', { class: 'col' }, wrap, hint,
+    h('div', { class: 'card small col', style: { gap: '4px' } },
+      h('div', {}, h('b', {}, camName(ev.channel)), ' at ', fmtTime(ev.time)),
+      h('div', { class: 'muted' }, `Trigger: ${(ev.trigger || '').replace(/_/g, ' ')}. Model: ${ev.model || 'unknown'}. ${ev.frames || 1} frame(s), ${ev.duration_s || '?'} s.`),
+      ev.reason ? h('div', {}, h('b', {}, 'Why this threat level: '), ev.reason) : null,
+      ev.model_threat_level && ev.model_threat_level !== ev.threat_level ? h('div', { class: 'muted' }, `The model said ${ev.model_threat_level}. ${sourceNote(ev.threat_source)}.`) : null,
+      (ev.references_used || []).length ? h('div', { class: 'muted' }, 'Reference photos sent with this analysis: ' + ev.references_used.join(', ')) : null,
+      ev.original ? h('div', { class: 'diff' }, h('b', {}, 'Before you taught it, the AI said: '), ev.original.summary, ' (threat ' + ev.original.threat_level + ')') : null));
+  const right = h('div', { class: 'col', style: { gap: '12px' } },
+    h('label', { class: 'f' }, h('span', {}, 'What the AI should say about this picture'), sumInp, h('small', {}, 'Write it the way you want it said, with real names. Example: Davorin Cawood is walking towards the camera.')),
+    ev.question || ev.answer ? h('label', { class: 'f' }, h('span', {}, ev.question ? 'Answer to: ' + ev.question : 'Details'), ansInp) : null,
+    h('div', { class: 'col', style: { gap: '6px' } }, h('div', { class: 'row' }, h('b', {}, 'Threat level'), thr, threatTag(ev.threat_level, sourceNote(ev.threat_source)), h('span', { class: 'muted small' }, sourceNote(ev.threat_source))),
+      h('label', { class: 'chk' }, rem, 'Remember this threat level for the people in this picture, or for unknown subjects of the same type on this camera when it triggers the same way (line crossing and intrusion are kept apart)')),
+    h('label', { class: 'f' }, h('span', {}, 'Note for the AI'), noteInp),
+    h('div', { class: 'col' }, h('div', { class: 'row' }, h('b', {}, 'People, vehicles and animals'), h('div', { class: 'grow' }),
+      h('button', { class: 'btn sm', onclick: () => { sel = null; startDraw(); } }, 'Add object (draw box)')), objBox),
+    h('div', { class: 'row' }, saveBtn, replayBtn, h('div', { class: 'grow' }), delBtn), replayBox);
+  const dl = h('datalist', { id: 'knownNames' }, ...S.ents.map(e => h('option', { value: e.name })));
+  const close = () => closeLayer();
+  $('#layer').replaceChildren(h('div', { class: 'scrim', onclick: close }), h('div', { class: 'drawer' },
+    h('div', { class: 'row', style: { padding: '12px 18px', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 2 } },
+      h('h3', { class: 'grow' }, 'Log entry'), threatTag(ev.threat_level), ev.trained ? h('span', { class: 'tag acc' }, 'Taught') : null, h('button', { class: 'btn ghost', onclick: close }, 'Close')),
+    h('div', { class: 'drawer-in' }, left, right), dl));
+  document.body.style.overflow = 'hidden';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#layer').children.length) closeLayer(); });
+/* ================= questions ================= */
+function picFallback(first, second) {
+  const box = h('div', { class: 'thumb' }, h('span', {}, '...'));
+  box._load = async () => {
+    for (const p of [first, second]) { if (!p) continue; try { const u = await blobUrl(p); box.replaceChildren(h('img', { src: u })); return; } catch { /* try next */ } }
+    box.replaceChildren(h('span', {}, 'No image'));
+  };
+  lazy.observe(box); return box;
+}
+async function pageQuestions() {
+  const wrap = h('div', {}), list = h('div', { class: 'col', style: { gap: '12px' } });
+  let status = 'open';
+  async function load() {
+    const j = await api('GET', HIK + '/questions?status=' + status); const qs = j.questions;
+    if (status === 'open') { S.questions = qs; renderTabs(); }
+    list.replaceChildren(...(qs.length ? qs.map(q => {
+      const body = h('div', { class: 'col', style: { gap: '6px' } },
+        h('div', { class: 'row' }, h('b', {}, camName(q.channel)), h('span', { class: 'muted small' }, fmtTime(q.created)), h('span', { class: 'tag' }, q.kind), q.status !== 'open' ? h('span', { class: 'tag acc' }, q.status + (q.answer ? ': ' + q.answer : '')) : null),
+        q.status === 'open' ? questionBox(q, async () => { await load(); }) : h('div', {}, q.text),
+        h('div', {}, h('button', { class: 'btn sm', onclick: () => openEntry(q.event_id, load) }, 'Open the log entry')));
+      return h('div', { class: 'entry', style: { cursor: 'default', gridTemplateColumns: '140px 1fr' } }, picFallback(`${HIK}/events/${q.event_id}/image?object=${q.object_id}`, `${HIK}/events/${q.event_id}/image`), body);
+    }) : [h('div', { class: 'empty' }, status === 'open' ? 'No open questions. When the AI sees something it cannot identify it will ask here.' : 'Nothing here.')]));
+  }
+  wrap.append(h('div', { class: 'page-h' }, h('h2', {}, 'Questions from the AI'), h('div', { class: 'grow' }),
+    h('select', { class: 'inp', style: { width: 'auto' }, onchange: e => { status = e.target.value; load(); } }, ...[['open', 'Open'], ['answered', 'Answered'], ['dismissed', 'Not needed']].map(([v, l]) => h('option', { value: v }, l)))),
+    h('p', { class: 'muted small' }, 'Type who or what it is and press Submit. The AI keeps a reference photo and recognises them next time. Everything is saved on the server, so it is the same in every browser.'), list);
+  await load();
+  return wrap;
+}
+
+/* ================= known people, vehicles, animals ================= */
+async function uploadPhoto(entId, file) {
+  const r = await fetch(`${HIK}/entities/${entId}/crops`, { method: 'POST', headers: { 'X-AI-Token': T.token, 'Content-Type': file.type || 'image/jpeg' }, body: file });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+}
+async function pageKnown() {
+  const wrap = h('div', {}), list = h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(360px,1fr))' } });
+  const reload = async () => { await refreshSmall(); const j = await api('GET', HIK + '/entities'); S.ents = j.entities; draw(); };
+  function draw() {
+    list.replaceChildren(...(S.ents.length ? S.ents.map(entCard) : [h('div', { class: 'empty', style: { gridColumn: '1/-1' } }, 'Nobody is known yet. Name someone from a log entry, answer a question, or add them above.')]));
+  }
+  function entCard(e) {
+    const f = { name: e.name, kind: e.kind, description: e.description || '', aliases: (e.aliases || []).join(', '), threat: e.threat || '', notes: e.notes || '' };
+    const file = h('input', { type: 'file', accept: 'image/*', class: 'hidden', onchange: async ev => { for (const fl of ev.target.files) { try { await uploadPhoto(e.id, fl); } catch (err) { toast(err.message, true); } } toast('Photo added.'); reload(); } });
+    return h('div', { class: 'card col' },
+      h('div', { class: 'row' }, h('b', { class: 'grow' }, e.name), h('span', { class: 'tag' }, e.kind), e.seen_count ? h('span', { class: 'tag' }, 'Seen ' + e.seen_count + ' times' + (e.last_seen ? ', last ' + ago(e.last_seen) : '')) : null),
+      h('div', { class: 'crops' }, ...(e.crops || []).map(c => h('div', { class: 'c' }, pic(`${HIK}/entities/${e.id}/crops/${c}`, 'thumb'), h('button', { title: 'Remove this photo', onclick: async () => { if (confirm('Remove this reference photo?')) { await api('DELETE', `${HIK}/entities/${e.id}/crops/${c}`); reload(); } } }, 'x'))),
+        h('button', { class: 'btn sm', onclick: () => file.click(), title: 'Upload a clear photo of them' }, '+ Photo'), file),
+      !(e.crops || []).length ? h('div', { class: 'small', style: { color: 'var(--warn)' } }, 'No reference photo yet. The AI knows the name and description only. Upload a photo or name them from a log entry with a box drawn.') : null,
+      h('label', { class: 'f' }, h('span', {}, 'Name'), h('input', { class: 'inp', value: f.name, oninput: ev => f.name = ev.target.value })),
+      h('div', { class: 'row' }, h('label', { class: 'f grow' }, h('span', {}, 'Kind'), h('select', { class: 'inp', onchange: ev => f.kind = ev.target.value }, ...KINDS.map(k => h('option', { value: k, selected: k === f.kind }, k)))),
+        h('label', { class: 'f grow' }, h('span', {}, 'Normal threat level'), h('select', { class: 'inp', onchange: ev => f.threat = ev.target.value }, h('option', { value: '' }, 'Let the AI decide'), ...THREATS.map(t => h('option', { value: t, selected: t === f.threat }, t))))),
+      h('label', { class: 'f' }, h('span', {}, 'What they look like'), h('textarea', { class: 'inp', rows: 2, oninput: ev => f.description = ev.target.value }, f.description)),
+      (e.descriptions || []).length ? h('div', { class: 'small muted' }, 'Also seen as: ' + e.descriptions.join('; ')) : null,
+      h('label', { class: 'f' }, h('span', {}, 'Other names'), h('input', { class: 'inp', value: f.aliases, placeholder: 'Dav, Dad', oninput: ev => f.aliases = ev.target.value })),
+      h('label', { class: 'f' }, h('span', {}, 'Notes for the AI'), h('textarea', { class: 'inp', rows: 2, oninput: ev => f.notes = ev.target.value }, f.notes)),
+      h('div', { class: 'row' }, h('button', { class: 'btn pri sm', onclick: async () => { try { await api('PUT', HIK + '/entities/' + e.id, f); toast('Saved.'); reload(); } catch (err) { toast(err.message, true); } } }, 'Save'),
+        h('div', { class: 'grow' }), h('button', { class: 'btn danger sm', onclick: async () => { if (confirm('Forget ' + e.name + '? Their reference photos are deleted.')) { await api('DELETE', HIK + '/entities/' + e.id); reload(); } } }, 'Forget')));
+  }
+  const nf = { name: '', kind: 'person', description: '' };
+  const add = h('div', { class: 'card row', style: { marginBottom: '14px', alignItems: 'flex-end' } },
+    h('label', { class: 'f grow' }, h('span', {}, 'Add someone'), h('input', { class: 'inp', placeholder: 'Name, e.g. Davorin Cawood', oninput: e => nf.name = e.target.value })),
+    h('label', { class: 'f' }, h('span', {}, 'Kind'), h('select', { class: 'inp', onchange: e => nf.kind = e.target.value }, ...KINDS.map(k => h('option', { value: k }, k)))),
+    h('label', { class: 'f grow' }, h('span', {}, 'What they look like'), h('input', { class: 'inp', placeholder: 'Short brown hair, usually in a black jacket', oninput: e => nf.description = e.target.value })),
+    h('button', { class: 'btn pri', onclick: async () => { if (!nf.name.trim()) { toast('Give a name.', true); return; } try { await api('POST', HIK + '/entities', nf); toast('Added. Upload a photo or name them from a log entry to give the AI a picture.'); reload(); } catch (e) { toast(e.message, true); } } }, 'Add'));
+  wrap.append(h('div', { class: 'page-h' }, h('h2', {}, 'Known people, vehicles and animals')), h('p', { class: 'muted small' }, 'This is everything the camera AI has been taught. Each analysis is sent these names, descriptions and reference photos, so the AI can say who it sees.'), add, list);
+  draw();
+  return wrap;
+}
+
+/* ================= rules and lessons ================= */
+function describeRule(r) {
+  const ent = S.ents.find(e => e.id === r.who);
+  const who = { any: 'Anyone', unknown: 'An unknown', known: 'A recognised' }[r.who] || (ent ? ent.name : r.who);
+  const kind = r.kind === 'scene' ? 'any activity' : r.kind === 'any' ? 'person, vehicle or animal' : r.kind;
+  const bits = [r.kind === 'scene' ? 'Any activity' : who + ' ' + kind];
+  if (r.time_from && r.time_to) bits.push('between ' + r.time_from + ' and ' + r.time_to);
+  if (r.channels && r.channels.length) bits.push('on ' + r.channels.map(camName).join(', '));
+  if (r.triggers && r.triggers.length) bits.push('when triggered by ' + r.triggers.join(', ').replace(/_/g, ' '));
+  return bits.join(' ') + ' = threat ' + r.level;
+}
+async function pageRules() {
+  const wrap = h('div', {}), rulesBox = h('div', { class: 'col' }), lessonsBox = h('div', { class: 'col' });
+  let editing = null;
+  const TRIGGERS = [['motion', 'Motion'], ['line_crossing', 'Line crossing'], ['intrusion', 'Intrusion'], ['region', 'Region'], ['tamper', 'Tamper']];
+  const form = { label: '', who: 'unknown', kind: 'person', channels: '', time_from: '', time_to: '', level: 'high', triggers: [], enabled: true };
+  const formBox = h('div', { class: 'card col' });
+  function drawForm() {
+    formBox.replaceChildren(h('b', {}, editing ? 'Edit rule' : 'Add a rule'),
+      h('div', { class: 'row', style: { alignItems: 'flex-end' } },
+        h('label', { class: 'f' }, h('span', {}, 'Who'), h('select', { class: 'inp', onchange: e => form.who = e.target.value }, ...[['any', 'Anyone'], ['unknown', 'Someone unknown'], ['known', 'Someone recognised']].map(([v, l]) => h('option', { value: v, selected: form.who === v }, l)), ...S.ents.map(e => h('option', { value: e.id, selected: form.who === e.id }, e.name)))),
+        h('label', { class: 'f' }, h('span', {}, 'What'), h('select', { class: 'inp', onchange: e => form.kind = e.target.value }, ...[['any', 'Person, vehicle or animal'], ['person', 'Person'], ['vehicle', 'Vehicle'], ['animal', 'Animal'], ['scene', 'Any activity at all']].map(([v, l]) => h('option', { value: v, selected: form.kind === v }, l)))),
+        h('label', { class: 'f' }, h('span', {}, 'Cameras (blank = all)'), h('input', { class: 'inp', style: { width: '120px' }, placeholder: '1, 2', value: form.channels, oninput: e => form.channels = e.target.value })),
+        h('label', { class: 'f' }, h('span', {}, 'From'), h('input', { class: 'inp', type: 'time', value: form.time_from, oninput: e => form.time_from = e.target.value })),
+        h('label', { class: 'f' }, h('span', {}, 'To'), h('input', { class: 'inp', type: 'time', value: form.time_to, oninput: e => form.time_to = e.target.value })),
+        h('label', { class: 'f' }, h('span', {}, 'Threat level'), h('select', { class: 'inp', onchange: e => form.level = e.target.value }, ...THREATS.map(t => h('option', { value: t, selected: form.level === t }, t)))),
+        h('label', { class: 'f grow' }, h('span', {}, 'Label (optional)'), h('input', { class: 'inp', value: form.label, oninput: e => form.label = e.target.value }))),
+      h('div', { class: 'row' }, h('span', { class: 'muted small' }, 'Only when triggered by (none ticked = any event):'), ...TRIGGERS.map(([v, l]) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: (form.triggers || []).includes(v), onchange: e => { const s = new Set(form.triggers || []); e.target.checked ? s.add(v) : s.delete(v); form.triggers = [...s]; } }), l))),
+      h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: save }, editing ? 'Update rule' : 'Add rule'), editing ? h('button', { class: 'btn', onclick: () => { editing = null; Object.assign(form, { label: '', who: 'unknown', kind: 'person', channels: '', time_from: '', time_to: '', level: 'high', triggers: [] }); drawForm(); } }, 'Cancel') : null,
+        h('span', { class: 'muted small' }, 'Rules are applied after the AI answers and override its own threat level. Leave the times blank for all day. Overnight windows such as 22:00 to 06:00 work.')));
+  }
+  async function save() {
+    try {
+      const body = { ...form, channels: String(form.channels).split(/[ ,;]+/).filter(Boolean).map(x => (camBy(x) || {}).channel || +x).filter(Boolean) };
+      editing ? await api('PUT', HIK + '/rules/' + editing, body) : await api('POST', HIK + '/rules', body);
+      toast('Rule saved.'); editing = null; await reload();
+    } catch (e) { toast(e.message, true); }
+  }
+  async function reload() { await refreshSmall(); drawForm(); drawLists(); }
+  function drawLists() {
+    rulesBox.replaceChildren(...(S.rules.length ? S.rules.map(r => h('div', { class: 'card row' },
+      h('div', { class: 'grow' }, h('div', {}, describeRule(r)), r.label ? h('div', { class: 'muted small' }, r.label) : null),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: r.enabled !== false, onchange: async e => { await api('PUT', HIK + '/rules/' + r.id, { ...r, enabled: e.target.checked }); reload(); } }), 'On'),
+      h('button', { class: 'btn sm', onclick: () => { editing = r.id; Object.assign(form, { label: r.label || '', who: r.who, kind: r.kind, channels: (r.channels || []).join(', '), time_from: r.time_from || '', time_to: r.time_to || '', level: r.level, triggers: (r.triggers || []).slice() }); drawForm(); scrollTo(0, 0); } }, 'Edit'),
+      h('button', { class: 'btn sm danger', onclick: async () => { if (confirm('Delete this rule?')) { await api('DELETE', HIK + '/rules/' + r.id); reload(); } } }, 'Delete'))) : [h('div', { class: 'empty' }, 'No rules yet.')]));
+    lessonsBox.replaceChildren(...(S.lessons.length ? S.lessons.map(l => h('div', { class: 'card col', style: { gap: '4px' } },
+      h('div', { class: 'row' }, h('b', {}, camName(l.channel)), l.trigger ? h('span', { class: 'small' }, String(l.trigger).replace(/_/g, ' ')) : null, (l.kinds && l.kinds.length) ? h('span', { class: 'small' }, l.kinds.join(', ')) : null, h('span', { class: 'muted small' }, fmtTime(l.created)), h('div', { class: 'grow' }),
+        h('button', { class: 'btn sm', onclick: () => openEntry(l.event_id, reload) }, 'Open entry'), h('button', { class: 'btn sm danger', onclick: async () => { if (confirm('Forget this lesson?')) { await api('DELETE', HIK + '/lessons/' + l.id); reload(); } } }, 'Forget')),
+      l.original_summary && l.taught_summary && l.original_summary !== l.taught_summary ? h('div', { class: 'small' }, h('span', { class: 'muted' }, 'AI said: '), l.original_summary) : null,
+      l.taught_summary ? h('div', { class: 'small' }, h('b', { style: { color: 'var(--acc)' } }, 'You taught: '), l.taught_summary) : null,
+      l.taught_threat && l.taught_threat !== l.original_threat ? h('div', { class: 'row small' }, 'Threat', threatTag(l.original_threat), '→', threatTag(l.taught_threat)) : null,
+      l.note ? h('div', { class: 'small muted' }, 'Note: ' + l.note) : null)) : [h('div', { class: 'empty' }, 'No lessons yet. Edit a log entry on a camera page to teach the AI.')]));
+  }
+  wrap.append(h('div', { class: 'page-h' }, h('h2', {}, 'Threat rules')), rulesBox, h('div', { style: { height: '12px' } }), formBox,
+    h('div', { class: 'page-h', style: { marginTop: '28px' } }, h('h2', {}, 'Lessons you have taught'), h('span', { class: 'muted small' }, 'Only lessons for the same camera and the same trigger (up to 5, newest first) are sent as examples with an analysis.')), lessonsBox);
+  drawForm(); drawLists();
+  return wrap;
+}
+
+/* ================= raw detections ================= */
+async function pageDetections() {
+  const wrap = h('div', {}), body = h('div', {});
+  let cam = '';
+  async function load() {
+    const out = [];
+    for (const d of S.ov.dvrs) { const j = await api('GET', `${HIK}/events?dvr=${encodeURIComponent(d.dvr_id)}&limit=100` + (cam ? '&channel=' + cam : '')); out.push(...j.detections); }
+    out.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+    body.replaceChildren(out.length ? h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ...['Time', 'Camera', 'Detection', 'Recorder event'].map(x => h('th', {}, x)))),
+      h('tbody', {}, ...out.slice(0, 300).map(x => h('tr', {}, h('td', {}, fmtTime(x.time)), h('td', {}, x.channel ? h('a', { href: '#/camera/' + x.channel }, x.camera || camName(x.channel)) : (x.camera || 'Alarm input')), h('td', {}, (x.kind || '').replace(/_/g, ' ')), h('td', { class: 'muted' }, x.event_type || ''))))) : h('div', { class: 'empty' }, 'No detections logged yet.'));
+  }
+  wrap.append(h('div', { class: 'page-h' }, h('h2', {}, 'Detections log'), h('div', { class: 'grow' }),
+    h('select', { class: 'inp', style: { width: 'auto' }, onchange: e => { cam = e.target.value; load(); } }, h('option', { value: '' }, 'All cameras'), ...S.cams.map(c => h('option', { value: c.channel }, c.name)))),
+    h('p', { class: 'muted small' }, 'Every motion, line crossing, intrusion and alarm input the recorder reported. Detections that were analysed by the AI appear as entries on the camera pages.'), body);
+  await load();
+  return wrap;
+}
+
+/* ================= devices and entities ================= */
+async function pageDevices() {
+  const wrap = h('div', {}, h('div', { class: 'page-h' }, h('h2', {}, 'Devices and entities')));
+  for (const d of S.ov.dvrs) {
+    wrap.append(h('div', { class: 'row', style: { margin: '10px 0' } }, h('h3', {}, d.dvr), h('span', { class: 'muted small' }, `${d.model || ''} serial ${d.uid}`)));
+    const byDev = new Map(); d.entities.forEach(e => { const k = e.device_id || 'none'; byDev.set(k, (byDev.get(k) || []).concat(e)); });
+    for (const dev of d.devices.sort((a, b) => (a.via_device_id ? 1 : 0) - (b.via_device_id ? 1 : 0))) {
+      const ents = byDev.get(dev.id) || [];
+      wrap.append(h('div', { class: 'card col', style: { marginBottom: '12px' } },
+        h('div', { class: 'row' }, h('b', {}, dev.name), h('span', { class: 'tag' }, dev.via_device_id ? 'Camera device' : 'Recorder'), h('span', { class: 'muted small' }, dev.model || ''), h('div', { class: 'grow' }), h('a', { href: '/config/devices/device/' + dev.id, target: '_blank', class: 'small' }, 'Open in Home Assistant')),
+        h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ...['Entity', 'Name', 'State'].map(x => h('th', {}, x)))),
+          h('tbody', {}, ...ents.map(e => h('tr', {}, h('td', {}, h('a', { href: '/config/entities?search=' + encodeURIComponent(e.entity_id), target: '_blank' }, e.entity_id)), h('td', {}, e.name || ''), h('td', {}, e.disabled ? h('span', { class: 'tag' }, 'disabled') : (e.state || ''))))))));
+    }
+  }
+  wrap.append(h('div', { class: 'card col' }, h('b', {}, 'For automations and other tools'),
+    h('div', { class: 'small muted' }, 'Services: artificial_intelligence.cai_hikvision_analyze (camera or channel, optional question) and artificial_intelligence.cai_hikvision_get_events.'),
+    h('div', { class: 'small muted' }, 'Events on the Home Assistant bus: cai_hikvision_event (raw detection) and cai_hikvision_analysis (every AI analysis, with threat_level, summary, objects and names).'),
+    h('div', { class: 'small muted' }, 'Entities named "CAI Hikvision" relate to the camera AI: AI summary, AI threat level, event stream and open questions.')));
+  return wrap;
+}
+
+/* ================= settings ================= */
+const EVENT_KINDS = [['motion', 'Motion'], ['line_crossing', 'Line crossing'], ['intrusion', 'Intrusion'], ['region', 'Region entrance or exit'], ['tamper', 'Tamper']];
+async function pageSettings() {
+  const wrap = h('div', {});
+  if (!S.ov.dvrs.length) return h('div', { class: 'empty' }, 'No Hikvision recorder is loaded.');
+  const dvrId = (route().arg || S.ov.dvrs[0].dvr_id);
+  const st = await api('GET', HIK + '/settings?dvr=' + encodeURIComponent(dvrId));
+  const o = { ...st.options };
+  const set = (k, v) => { o[k] = v; };
+  const num = (k, label, lo, hi, step, hint) => h('label', { class: 'f' }, h('span', {}, label), h('input', { class: 'inp', type: 'number', min: lo, max: hi, step: step || 1, value: o[k], oninput: e => set(k, e.target.value === '' ? '' : +e.target.value) }), hint ? h('small', {}, hint) : null);
+  const txt = (k, label, hint, ph, type) => h('label', { class: 'f' }, h('span', {}, label), h('input', { class: 'inp', type: type || 'text', value: o[k] || '', placeholder: ph || '', oninput: e => set(k, e.target.value) }), hint ? h('small', {}, hint) : null);
+  const sel = (k, label, opts, hint) => h('label', { class: 'f' }, h('span', {}, label), h('select', { class: 'inp', onchange: e => set(k, e.target.value) }, ...opts.map(x => h('option', { value: x, selected: o[k] === x }, x))), hint ? h('small', {}, hint) : null);
+  const chk = (k, label) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: e => set(k, e.target.checked) }), label);
+
+  const agents = st.vision_agents || [];
+  const modelBox = h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' } });
+  const modelNote = h('div', { class: 'small' });
+  function drawModels() {
+    const cur = agents.find(a => a.entity_id === o.vision_agent);
+    modelBox.replaceChildren(...(agents.length ? agents.map(a => h('button', { class: 'mcard' + (o.vision_agent === a.entity_id ? ' on' : ''), type: 'button', onclick: () => { set('vision_agent', a.entity_id); drawModels(); } },
+      h('div', { class: 'row' }, h('b', {}, a.name), a.vision ? h('span', { class: 'tag acc' }, 'Reads images') : h('span', { class: 'tag red' }, 'No images')), h('small', {}, a.service), h('small', {}, a.model)))
+      : [h('div', { class: 'muted' }, 'No AI task agents yet. In Home Assistant open Settings, Devices & services, Artificial Intelligence, pick your AI service and choose Add AI task agent. Turn on Reads images and pick a model that can see pictures.')]));
+    modelNote.replaceChildren(cur && !cur.vision ? h('span', { style: { color: 'var(--danger)' } }, 'This agent is not marked as able to read images, so camera analysis will not work with it. Pick another, or turn on Reads images on it in Home Assistant.')
+      : h('span', { class: 'muted' }, 'Current: ' + (cur ? cur.name + ' (' + cur.model + ')' : 'none chosen, the first agent that reads images is used') + '. ' + (st.vision.usable ? 'Ready.' : 'Last check: ' + st.vision.reason)));
+  }
+  drawModels();
+  const prompt = h('textarea', { class: 'inp', rows: 14, style: { fontFamily: 'var(--mono)', fontSize: '.85em' }, oninput: e => set('prompt', e.target.value) }, o.prompt);
+  const evBox = h('div', { class: 'row' }, ...EVENT_KINDS.map(([k, l]) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: (o.analyse_events || []).includes(k), onchange: e => { const s = new Set(o.analyse_events || []); e.target.checked ? s.add(k) : s.delete(k); set('analyse_events', [...s]); } }), l)));
+  const saveBtn = h('button', { class: 'btn pri' }, 'Save settings');
+  saveBtn.onclick = async () => {
+    saveBtn.disabled = true;
+    try { const r = await api('PUT', HIK + '/settings', { dvr: dvrId, options: o }); toast(r.note || 'Saved.'); setTimeout(async () => { try { await loadAll(); render(); } catch { /* ignore */ } }, 6000); }
+    catch (e) { toast(e.message, true); }
+    saveBtn.disabled = false;
+  };
+  const sec = (title, desc, ...kids) => h('div', { class: 'card col' }, h('h3', {}, title), desc ? h('div', { class: 'muted small' }, desc) : null, ...kids);
+  wrap.append(
+    h('div', { class: 'page-h' }, h('h2', {}, 'Settings'), S.ov.dvrs.length > 1 ? h('select', { class: 'inp', style: { width: 'auto' }, onchange: e => location.hash = '#/settings/' + encodeURIComponent(e.target.value) }, ...S.ov.dvrs.map(d => h('option', { value: d.dvr_id, selected: d.dvr_id === dvrId }, d.dvr))) : h('span', { class: 'tag' }, st.dvr),
+      h('div', { class: 'grow' }), h('a', { class: 'btn sm', href: '/config/integrations/integration/artificial_intelligence', target: '_blank' }, 'Recorder login and connection (Home Assistant)'), saveBtn),
+    h('div', { class: 'col', style: { gap: '14px' } },
+      sec('AI vision agent', 'The AI task agent that looks at the camera pictures. Agents are added in Home Assistant under your AI service. It needs a model that can read images.', modelBox, modelNote,
+        h('div', {}, h('a', { class: 'btn sm', href: '/config/integrations/integration/artificial_intelligence', target: '_blank' }, 'Add or change agents in Home Assistant'))),
+      sec('When to analyse', 'The AI looks at the camera when the recorder reports one of these.', evBox,
+        h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))' } },
+          txt('analysis_channels', 'Only these cameras', 'Blank means all. Example: 1, 2, 5'),
+          num('frames', 'Pictures per analysis', 1, 5, 1, 'More pictures help it judge movement.'), num('frame_interval', 'Seconds between pictures', 0.2, 3, 0.1),
+          num('cooldown', 'Wait between analyses (seconds)', 0, 3600, 1, 'Per camera.'), num('motion_timeout', 'Detection stays on for (seconds)', 5, 300, 1))),
+      sec('Alerts', 'Phone and other notifications for threats.', h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' } },
+        txt('notify_services', 'Notify services', 'Comma separated, for example notify.mobile_app_davorin_phone'), sel('notify_min_threat', 'Notify at this threat level or above', THREATS),
+        txt('alarm_entity', 'Alarm panel', 'For example alarm_control_panel.home'), h('div', { style: { alignSelf: 'end' } }, chk('only_when_armed', 'Only notify when the alarm is armed')))),
+      sec('Teaching and memory', 'How the AI uses what you teach it, and how long entries are kept.', h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' } },
+        num('identity_confidence', 'Confidence needed to name someone', 0.1, 1, 0.05, 'Lower means it names people more readily, and gets it wrong more often.'),
+        num('max_references', 'Reference photos sent each time', 0, 8, 1, 'Photos of known people sent with every analysis. 0 turns this off.'),
+        sel('threat_floor', 'Lowest threat when someone unknown is seen', THREATS), num('keep_events', 'Log entries to keep', 50, 100000, 1, 'Entries you have taught are always kept.'),
+        num('keep_images', 'Pictures to keep', 10, 20000, 1, 'Pictures of taught entries are always kept.'), h('div', { style: { alignSelf: 'end' } }, chk('ask_questions', 'Ask me about unknown people, vehicles and animals')))),
+      sec('Instructions sent to the model', 'Placeholders: {camera} {trigger} {time} {frames} {training_block} {question_block} {box_frame_label}. Keep the JSON reply format.', prompt,
+        h('div', {}, h('button', { class: 'btn sm', onclick: () => { if (confirm('Put back the built-in instructions?')) { o.prompt = st.defaults.prompt; prompt.value = o.prompt; } } }, 'Reset to the built-in instructions'))),
+      h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => saveBtn.click() }, 'Save settings'), h('span', { class: 'muted small' }, 'Saving reloads the recorder in a few seconds. Your log and everything you taught are kept.'))));
+  return wrap;
+}
+
+if (!T.token) showLogin(); else start();
+</script>
+</body>
+</html>
