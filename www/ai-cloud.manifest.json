@@ -1,0 +1,14 @@
+{
+  "id": "/local/ai-cloud.html",
+  "name": "Cawood AI",
+  "short_name": "Cawood AI",
+  "description": "Cawood Systems Artificial Intelligence chat for Home Assistant",
+  "start_url": "/local/ai-cloud.html",
+  "scope": "/local/",
+  "display": "standalone",
+  "background_color": "#07100c",
+  "theme_color": "#092418",
+  "icons": [
+    { "src": "/local/logo.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
